@@ -170,13 +170,16 @@ FROM assinatura a
     JOIN plano p
         ON p.idPlano = a.fkPlano;
 
-select usuario.*, empresa.*, endereco.*
+select usuario.*, empresa.*, endereco.*, preferencias.*
 from endereco
 join empresa
 on empresa.idEmpresa = endereco.fkEmpresa
 join usuario
-on empresa.idEmpresa = usuario.fkEmpresa;
+on empresa.idEmpresa = usuario.fkEmpresa
+join preferencias
+on preferencias.idpreferencias = usuario.fkpreferencias;
 
 select * from usuario;
 select * from empresa;
 select * from endereco;
+select * from preferencias;

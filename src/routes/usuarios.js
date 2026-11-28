@@ -27,5 +27,7 @@ router.put("/:id/:fkEmpresa", function (req, res) {
 router.put("/senha/:id/:fkEmpresa", function (req, res) {
     usuarioController.atualizarSenha(req, res);
 });
-
+router.put("/notificacao/:idUsuario/:fkEmpresa", function (req, res) {
+    usuarioController.atualizarPreferencia(req, res);
+});
 module.exports = router;
