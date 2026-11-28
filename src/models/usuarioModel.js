@@ -1,111 +1,104 @@
 var database = require("../database/config");
 
 function autenticar(email, senha) {
-  console.log(
-    "ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function entrar(): ",
-    email,
-    senha,
-  );
+  console.log("ACESSEI O USUARIO MODEL - function autenticar():", email);
+
   var instrucaoSql = `
-   SELECT idUsuario, fkEmpresa, nome, email FROM usuario WHERE email = '${email}' AND senha = '${senha}' AND ativo = 1;
-    `;
+    SELECT idUsuario, fkEmpresa, nome, email
+    FROM usuario
+    WHERE email = '${email}' AND senha = '${senha}' AND ativo = 1;
+  `;
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
 
-// Coloque os mesmos parâmetros aqui. Vá para a var instrucaoSql
-function cadastrar(nome, email, senha, fkEmpresa) {
-  console.log(
-    "ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function cadastrar():",
-    nome,
-    email,
-    senha,
-    fkEmpresa,
+async function cadastrar(nome, email, senha, fkEmpresa) {
+  console.log("ACESSEI O USUARIO MODEL - function cadastrar():", nome, email, fkEmpresa);
+
+  var resPref = await database.executar(
+    `INSERT INTO preferencias (meioNotificacao, statuss) VALUES (NULL, 0);`
   );
+  var idPref = resPref.insertId;
 
-  // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
-  //  e na ordem de inserção dos dados.
   var instrucaoSql = `
-    INSERT INTO usuario (
-        nome, email, senha, fkEmpresa,
-        fkpreferencias, fkcargo, ativo
-    ) VALUES (
-        '${nome}', '${email}', '${senha}',
-        ${fkEmpresa}, 1, 1, 1
-    );
-`;
-
+    INSERT INTO usuario (nome, email, senha, fkEmpresa, fkpreferencias, fkcargo, ativo)
+    VALUES ('${nome}', '${email}', '${senha}', ${fkEmpresa}, ${idPref}, 1, 1);
+  `;
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
 
 function buscarUm(id, fkEmpresa) {
-  console.log(
-    "ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function cadastrar():",
-    id,
-  );
+  console.log("ACESSEI O USUARIO MODEL - function buscarUm():", id);
 
- var instrucaoSql = `
-        SELECT idUsuario, nome, email, fkEmpresa
-        FROM usuario
-        WHERE idUsuario = ${id}
-        AND fkEmpresa = ${fkEmpresa}
-        AND ativo = 1;
-    `;
-
+  var instrucaoSql = `
+    SELECT u.idUsuario, u.nome, u.email, u.fkEmpresa,
+           p.statuss AS status,
+           p.meioNotificacao AS meio
+    FROM usuario u
+    LEFT JOIN preferencias p ON p.idpreferencias = u.fkpreferencias
+    WHERE u.idUsuario = ${id}
+    AND u.fkEmpresa = ${fkEmpresa}
+    AND u.ativo = 1;
+  `;
   console.log("Executando a instrução SQL: \n" + instrucaoSql);
   return database.executar(instrucaoSql);
 }
 
 function excluir(id, fkEmpresa) {
+  console.log("ACESSEI O USUARIO MODEL - function excluir():", id, fkEmpresa);
 
-    console.log(
-        "ACESSEI O USUARIO MODEL - function excluir():",
-        id,
-        fkEmpresa
-    );
-
-    var instrucaoSql = `
-        UPDATE usuario
-        SET ativo = 0
-        WHERE idUsuario = ${id}
-        AND fkEmpresa = ${fkEmpresa}
-        AND ativo = 1;
-    `;
-
-    console.log("Executando a instrução SQL: \n" + instrucaoSql);
-
-    return database.executar(instrucaoSql);
+  var instrucaoSql = `
+    UPDATE usuario
+    SET ativo = 0
+    WHERE idUsuario = ${id}
+    AND fkEmpresa = ${fkEmpresa}
+    AND ativo = 1;
+  `;
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
 }
 
 function atualizar(id, fkEmpresa, nome, email) {
-    var instrucaoSql = `
-        UPDATE usuario
-        SET nome = '${nome}',
-            email = '${email}'
-        WHERE idUsuario = ${id}
-        AND fkEmpresa = ${fkEmpresa}
-        AND ativo = 1;
-    `;
-
-    console.log("Executando a instrução SQL: \n" + instrucaoSql);
-
-    return database.executar(instrucaoSql);
+  var instrucaoSql = `
+    UPDATE usuario
+    SET nome = '${nome}',
+        email = '${email}'
+    WHERE idUsuario = ${id}
+    AND fkEmpresa = ${fkEmpresa}
+    AND ativo = 1;
+  `;
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
 }
 
 function atualizarSenha(id, fkEmpresa, senhaAtual, novaSenha) {
-    var instrucaoSql = `
-        UPDATE usuario
-        SET senha = '${novaSenha}'
-        WHERE idUsuario = ${id}
-        AND fkEmpresa = ${fkEmpresa}
-        AND senha = '${senhaAtual}'
-        AND ativo = 1;
-    `;
+  var instrucaoSql = `
+    UPDATE usuario
+    SET senha = '${novaSenha}'
+    WHERE idUsuario = ${id}
+    AND fkEmpresa = ${fkEmpresa}
+    AND senha = '${senhaAtual}'
+    AND ativo = 1;
+  `;
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
 
-    console.log("Executando a instrução SQL: \n" + instrucaoSql);
+function atualizarPreferencia(id, fkEmpresa, status, meio) {
+  var valorMeio = meio ? `'${meio}'` : "NULL";
 
-    return database.executar(instrucaoSql);
+  var instrucaoSql = `
+    UPDATE preferencias p
+    JOIN usuario u ON u.fkpreferencias = p.idpreferencias
+    SET p.statuss = ${status},
+        p.meioNotificacao = ${valorMeio}
+    WHERE u.idUsuario = ${id}
+    AND u.fkEmpresa = ${fkEmpresa}
+    AND u.ativo = 1;
+  `;
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
 }
 
 module.exports = {
@@ -114,5 +107,6 @@ module.exports = {
   buscarUm,
   excluir,
   atualizar,
-  atualizarSenha
+  atualizarSenha,
+  atualizarPreferencia
 };
