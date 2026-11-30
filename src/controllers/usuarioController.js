@@ -1,4 +1,22 @@
 var usuarioModel = require("../models/usuarioModel");
+var fs = require("fs");
+var path = require("path");
+
+var diretorioFotosPerfil = path.join(__dirname, "../../public/uploads/perfil");
+
+async function removerFotoPerfil(filename) {
+  if (!filename || !/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(filename)) {
+    return;
+  }
+
+  try {
+    await fs.promises.unlink(path.join(diretorioFotosPerfil, filename));
+  } catch (erro) {
+    if (erro.code !== "ENOENT") {
+      console.error("Erro ao remover foto de perfil:", erro);
+    }
+  }
+}
 
 function autenticar(req, res) {
   var email = req.body.emailServer;
@@ -87,6 +105,43 @@ function buscar(req, res) {
         mensagem: "Erro ao buscar os dados do usuário.",
       });
     });
+}
+
+async function atualizarFotoPerfil(req, res) {
+  const { id, fkEmpresa } = req.params;
+
+  if (!id || !/^\d+$/.test(id) || !fkEmpresa || !/^\d+$/.test(fkEmpresa)) {
+    await removerFotoPerfil(req.file && req.file.filename);
+    return res.status(400).json({ mensagem: "Identificação inválida." });
+  }
+
+  if (!req.file) {
+    return res.status(400).json({ mensagem: "Selecione uma imagem para o perfil." });
+  }
+
+  try {
+    const usuarios = await usuarioModel.buscarUm(id, fkEmpresa);
+    if (usuarios.length === 0) {
+      await removerFotoPerfil(req.file.filename);
+      return res.status(404).json({ mensagem: "Usuário não encontrado." });
+    }
+
+    const resultado = await usuarioModel.atualizarFotoPerfil(id, fkEmpresa, req.file.filename);
+    if (resultado.affectedRows === 0) {
+      await removerFotoPerfil(req.file.filename);
+      return res.status(404).json({ mensagem: "Usuário não encontrado." });
+    }
+
+    await removerFotoPerfil(usuarios[0].fotoPerfil);
+    return res.json({
+      mensagem: "Foto de perfil atualizada com sucesso.",
+      fotoPerfil: req.file.filename
+    });
+  } catch (erro) {
+    await removerFotoPerfil(req.file.filename);
+    console.error("Erro ao atualizar foto de perfil:", erro);
+    return res.status(500).json({ mensagem: "Erro ao atualizar a foto de perfil." });
+  }
 }
 
 function excluir(req, res) {
@@ -243,6 +298,7 @@ module.exports = {
   autenticar,
   cadastrar,
   buscar,
+  atualizarFotoPerfil,
   excluir,
   atualizar,
   atualizarSenha,

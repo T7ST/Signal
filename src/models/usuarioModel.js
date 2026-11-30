@@ -32,7 +32,7 @@ function buscarUm(id, fkEmpresa) {
   console.log("ACESSEI O USUARIO MODEL - function buscarUm():", id);
 
   var instrucaoSql = `
-    SELECT u.idUsuario, u.nome, u.email, u.fkEmpresa,
+    SELECT u.idUsuario, u.nome, u.email, u.fkEmpresa, u.fotoPerfil,
            p.statuss AS status,
            p.meioNotificacao AS meio
     FROM usuario u
@@ -64,6 +64,18 @@ function atualizar(id, fkEmpresa, nome, email) {
     UPDATE usuario
     SET nome = '${nome}',
         email = '${email}'
+    WHERE idUsuario = ${id}
+    AND fkEmpresa = ${fkEmpresa}
+    AND ativo = 1;
+  `;
+  console.log("Executando a instrução SQL: \n" + instrucaoSql);
+  return database.executar(instrucaoSql);
+}
+
+function atualizarFotoPerfil(id, fkEmpresa, fotoPerfil) {
+  var instrucaoSql = `
+    UPDATE usuario
+    SET fotoPerfil = '${fotoPerfil}'
     WHERE idUsuario = ${id}
     AND fkEmpresa = ${fkEmpresa}
     AND ativo = 1;
@@ -107,6 +119,7 @@ module.exports = {
   buscarUm,
   excluir,
   atualizar,
+  atualizarFotoPerfil,
   atualizarSenha,
   atualizarPreferencia
 };
