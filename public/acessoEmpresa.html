@@ -1,237 +1,165 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Empresas</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
-        rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
-        rel="stylesheet" />
-    <link rel="stylesheet" href="./css/acessoEmpresa.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/administrador.css">
+    <title>Document</title>
 </head>
 
 <body>
-
-    <header class="topo">
-         <div class="voltar">
-        <a href="./login.html">↩</a>
+    <div class="voltar">
+        <a href="./administrador.html">↩</a>
     </div>
-        <div class="topo-interno">
-            <div class="logo">
-                <div class="logo-icone"><span class="material-symbols-outlined">corporate_fare</span></div>
-                <span class="titulo">Empresas</span>
-            </div>
+
+    <div class="corpo1">
+        <div class="plano">
+            <span>🔴</span>
+            <span>Acesso Privado</span>
         </div>
-        
-    </header>
+        <div class="titulo">
+            <h1>Cadastre Empresas</h1>
+        </div>
+        <div class="sub">
+            Configure empresas parceiras para acessarem a aplicação
+        </div>
 
-    <main class="conteudo">
+        <div class="campos">
+            <h2 class="secao">DADOS DA EMPRESA</h2>
+            <label for="input_nome">CÓDIGO EMPRESA <span id="mensagemcodigo"></span></label>
+            <input type="text" id="input_codigo" maxlength="15" placeholder="~~~~~~~~" />
+            <label for="input_nome">RAZÃO SOCIAL <span id="mensagemnome"></span></label>
+            <input type="text" id="input_nome" placeholder="LTDA / S.A" />
+            <label for="input_cnpj">CNPJ <span id="mensagemcnpj"></span></label>
+            <input type="text" id="input_cnpj" oninput="mascaraCnpj()" maxlength="18" inputmode="numeric"
+                placeholder="00.000.000/0000-00" />
+            <h2 class="secao">ENDEREÇO DA EMPRESA</h2>
 
-        <section class="resumo">
-            <div>
-                <span class="resumo-rotulo">Diretório corporativo</span>
-                <div class="resumo-linha">
-                    <span id="contador">0</span>
-                    <span class="resumo-texto">empresas registradas</span>
+            <div class="linha">
+                <div class="coluna pequena">
+                    <label for="input_cep">CEP <span id="mensagemcep"></span></label>
+                    <input type="text" id="input_cep" inputmode="numeric" placeholder="00000-000" maxlength="9"
+                        oninput="mascaraCep()" />
+                </div>
+                <div class="coluna grande">
+                    <label for="input_cidade">CIDADE <span id="mensagemcidade"></span></label>
+                    <input type="text" id="input_cidade" placeholder="Ex: São Paulo" />
+                </div>
+                <div class="coluna grande">
+                    <label for="input_rua">LOGRADOURO <span id="mensagemrua"></span></label>
+                    <input type="text" id="input_rua" placeholder="Ex: Av. Paulista" />
+                </div>
+                <div class="coluna pequena">
+                    <label for="input_numero">NÚMERO <span id="mensagemnumero"></span></label>
+                    <input type="text" id="input_numero" inputmode="numeric" placeholder="1000" />
+                </div>
+
+                <div class="coluna pequena">
+                    <label for="input_estado">ESTADO <span id="mensagemestado"></span></label>
+                    <select id="input_estado">
+                        <option value="">UF</option>
+                        <option>AC</option>
+                        <option>AL</option>
+                        <option>AP</option>
+                        <option>AM</option>
+                        <option>BA</option>
+                        <option>CE</option>
+                        <option>DF</option>
+                        <option>ES</option>
+                        <option>GO</option>
+                        <option>MA</option>
+                        <option>MT</option>
+                        <option>MS</option>
+                        <option>MG</option>
+                        <option>PA</option>
+                        <option>PB</option>
+                        <option>PR</option>
+                        <option>PE</option>
+                        <option>PI</option>
+                        <option>RJ</option>
+                        <option>RN</option>
+                        <option>RS</option>
+                        <option>RO</option>
+                        <option>RR</option>
+                        <option>SC</option>
+                        <option>SP</option>
+                        <option>SE</option>
+                        <option>TO</option>
+                    </select>
                 </div>
             </div>
-            <button class="btn-nova" onclick="window.location.href='./administrador.html'">
-                <span class="material-symbols-outlined">add_business</span>
-                Nova Empresa
-            </button>
-        </section>
-
-        <div class="busca">
-            <span class="material-symbols-outlined">search</span>
-            <input id="busca" type="text" placeholder="Buscar por nome ou CNPJ..." oninput="renderizar()" />
-            <button title="Limpar" onclick="busca.value=''; renderizar()">
-                <span class="material-symbols-outlined">close</span>
-            </button>
-        </div>
-
-        <div id="lista" class="lista"></div>
-
-        <div id="vazio" class="vazio">
-            <span class="material-symbols-outlined">search_off</span>
-            <p>Nenhuma empresa encontrada.</p>
-        </div>
-    </main>
-
-
-
-    <div id="modalEdicao" class="modal">
-        <div class="modal-caixa">
-            <h3 id="tituloModal" class="modal-titulo">Editar empresa</h3>
-
-            <label class="campo-rotulo" for="campoNome">Nome da empresa</label>
-            <input id="campoNome" class="campo" type="text" placeholder="Ex: Rostova Filmes Ltda" />
-
-            <label class="campo-rotulo" for="campoCnpj">CNPJ</label>
-            <input id="campoCnpj" class="campo mono" type="text" maxlength="18" inputmode="numeric"
-                placeholder="00.000.000/0000-00" oninput="mascaraCnpj(this)" />
-
-            <p id="erroEdicao" class="erro"></p>
-            <div class="botoes">
-                <button class="btn" onclick="fecharModais()">Cancelar</button>
-                <button class="btn primario" onclick="salvar()">Salvar</button>
+            <div class="botao">
+                <div class="proximo">
+                    <button onclick="cadastro()">Cadastrar</button>
+                </div>
             </div>
-        </div>
-    </div>
-    <div id="modalExcluir" class="modal">
-        <div class="modal-caixa">
-            <div class="modal-icone"><span class="material-symbols-outlined">delete</span></div>
-            <h3 class="modal-titulo" style="margin-bottom:0">Excluir empresa?</h3>
-            <p class="modal-texto">
-                <strong id="nomeExcluir"></strong> será removida. Essa ação não pode ser desfeita.
-            </p>
-            <div class="botoes">
-                <button class="btn" onclick="fecharModais()">Cancelar</button>
-                <button class="btn primario" onclick="confirmarExclusao()">Excluir</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="toast" class="toast"></div>
-
 </body>
-
 <script>
-     const API = "/empresaAdmin";
-    let empresas = [];
-    let idEditando = null, idExcluindo = null;
-
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-    function formatarCnpj(v) {
-        return String(v).replace(/\D/g, "").slice(0, 14)
+    function mascaraCnpj() {
+        input_cnpj.value = input_cnpj.value
+            .replace(/\D/g, "")
+            .slice(0, 14)
             .replace(/^(\d{2})(\d)/, "$1.$2")
             .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
             .replace(/\.(\d{3})(\d)/, ".$1/$2")
             .replace(/(\d{4})(\d)/, "$1-$2");
     }
-    function mascaraCnpj(el) { el.value = formatarCnpj(el.value); }
 
-    async function carregar() {
-        try {
-            const resp = await fetch(API);
-            if (!resp.ok) throw new Error(await resp.text());
-            const dados = await resp.json();
-            empresas = dados.map(e => ({ id: e.idEmpresa, nome: e.nome, cnpj: formatarCnpj(e.cnpj) }));
-        } catch (erro) {
-            console.log("#ERRO:", erro);
-            aviso("Não foi possível carregar as empresas.");
-        }
-        renderizar();
+    function mascaraCep() {
+        input_cep.value = input_cep.value
+            .replace(/\D/g, "")
+            .slice(0, 8)
+            .replace(/^(\d{5})(\d)/, "$1-$2");
     }
 
-    function renderizar() {
-        const termo = busca.value.toLowerCase().trim();
-        const termoNum = termo.replace(/\D/g, "");
-        const filtradas = empresas.filter(e =>
-            e.nome.toLowerCase().includes(termo) ||
-            e.cnpj.includes(termo) ||
-            (termoNum && e.cnpj.replace(/\D/g, "").includes(termoNum))
-        );
-        contador.textContent = empresas.length;
-        vazio.classList.toggle("visivel", filtradas.length === 0);
 
-        lista.innerHTML = filtradas.map(e => `
-    <div class="card">
-      <div class="card-linha">
-        <div class="card-info">
-          <div class="card-icone"><span class="material-symbols-outlined">business</span></div>
-          <div class="card-texto">
-            <h3 class="card-nome">${esc(e.nome)}</h3>
-            <span class="card-cnpj">${esc(e.cnpj)}</span>
-          </div>
-        </div>
-        <div class="acoes">
-          <button class="btn-icone" title="Editar empresa" onclick="abrirEdicao(${e.id})">
-            <span class="material-symbols-outlined">edit</span>
-          </button>
-          <button class="btn-icone perigo" title="Excluir empresa" onclick="abrirExclusao(${e.id})">
-            <span class="material-symbols-outlined">delete</span>
-          </button>
-        </div>
-      </div>
-    </div>`).join("");
+    function checar(valido, idMensagem, texto) {
+        document.getElementById(idMensagem).innerHTML = valido
+            ? ""
+            : `<span style="color: red">*${texto}</span>`;
+        return valido;
     }
 
-    function fecharModais() {
-        modalEdicao.classList.remove("aberto");
-        modalExcluir.classList.remove("aberto");
-    }
+    function cadastro() {
+    const codigo = input_codigo.value.trim();
+    const nome = input_nome.value.trim();
+    const cnpj = input_cnpj.value.replace(/\D/g, "");
+    const cep = input_cep.value.replace(/\D/g, "");
+    const logradouro = input_rua.value.trim();
+    const numero = input_numero.value.trim();
+    const cidade = input_cidade.value.trim();
+    const estado = input_estado.value;
 
-    function abrirEdicao(id) {
-        const e = empresas.find(x => x.id === id);
-        if (!e) return;
-        idEditando = id;
-        campoNome.value = e.nome;
-        campoCnpj.value = e.cnpj;
-        erroEdicao.textContent = "";
-        modalEdicao.classList.add("aberto");
-        campoNome.focus();
-    }
+    const resultados = [
+        checar(codigo !== "", "mensagemcodigo", "Insira o código de acesso"),
+        checar(nome.length >= 3, "mensagemnome", "Insira a razão social"),
+        checar(cnpj.length === 14, "mensagemcnpj", "O CNPJ precisa ter 14 dígitos"),
+        checar(cep.length === 8, "mensagemcep", "O CEP precisa ter 8 dígitos"),
+        checar(logradouro.length >= 3, "mensagemrua", "Insira o logradouro"),
+        checar(numero !== "", "mensagemnumero", "Insira o número"),
+        checar(cidade.length >= 2, "mensagemcidade", "Insira a cidade"),
+        checar(estado !== "", "mensagemestado", "Escolha o estado"),
+    ];
+    if (!resultados.every(Boolean)) return;
 
-    async function salvar() {
-        const nome = campoNome.value.trim(), cnpj = campoCnpj.value.trim();
-        if (nome.length < 3) return erroEdicao.textContent = "Insira um nome válido.";
-        if (cnpj.replace(/\D/g, "").length !== 14) return erroEdicao.textContent = "O CNPJ precisa ter 14 dígitos.";
-
-        try {
-            const resp = await fetch(`${API}/${idEditando}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nome, cnpj })
+    fetch("/empresaAdmin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codigo, nome, cnpj, cep, logradouro, numero, cidade, estado })
+    })
+            .then(async function (resposta) {
+                if (resposta.ok) {
+                    window.location.href = "./administrador.html";
+                } else {
+                    checar(false, "mensagemcnpj", await resposta.text());
+                }
+            })
+            .catch(function (erro) {
+                console.log(`#ERRO: ${erro}`);
+                checar(false, "mensagemcnpj", "Erro ao conectar com o servidor");
             });
-            if (!resp.ok) return erroEdicao.textContent = await resp.text();
-            fecharModais();
-            aviso("Empresa atualizada.");
-            carregar();
-        } catch (erro) {
-            console.log("#ERRO:", erro);
-            erroEdicao.textContent = "Erro ao conectar com o servidor.";
-        }
     }
-
-    function abrirExclusao(id) {
-        idExcluindo = id;
-        nomeExcluir.textContent = empresas.find(e => e.id === id).nome;
-        modalExcluir.classList.add("aberto");
-    }
-
-    async function confirmarExclusao() {
-        try {
-            const resp = await fetch(`${API}/${idExcluindo}`, { method: "DELETE" });
-            fecharModais();
-            if (!resp.ok) return aviso(await resp.text());
-            aviso("Empresa excluída.");
-            carregar();
-        } catch (erro) {
-            console.log("#ERRO:", erro);
-            fecharModais();
-            aviso("Erro ao conectar com o servidor.");
-        }
-    }
-
-    let timer;
-    function aviso(msg) {
-        toast.textContent = msg;
-        toast.classList.add("visivel");
-        clearTimeout(timer);
-        timer = setTimeout(() => toast.classList.remove("visivel"), 3200);
-    }
-
-    document.addEventListener("keydown", e => { if (e.key === "Escape") fecharModais(); });
-    [modalEdicao, modalExcluir].forEach(m => m.addEventListener("click", e => { if (e.target === m) fecharModais(); }));
-
-    carregar();
-</script>
 </script>
 
 </html>

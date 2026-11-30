@@ -35,7 +35,7 @@
             <span>Novo na Signal? <a href="./index.html#p">ASSINAR</a></span>
         </div>
         <div class="login">
-        <span> <a href="./acessoEmpresa.html" id="linkAdmin">Acesso Administrador</a></span>
+        <span> <a href="./administrador.html" id="linkAdmin">Acesso Administrador</a></span>
       </div>
        
     </div>
@@ -74,7 +74,7 @@
       })
         .then(function (resposta) {
           if (resposta.ok) {
-            window.location.href = "./acessoEmpresa.html";
+            window.location.href = "./administrador.html";
           } else {
             erroSenha.textContent = "Senha incorreta!";
             campoSenha.value = "";
