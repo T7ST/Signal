@@ -36,7 +36,7 @@
           <span class="icon-btn__dot"></span>
         </button>
         <div class="topbar__avatar">
-          <img alt="Perfil"
+          <img id="topbar-avatar" alt="Perfil"
             src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbLxPUhX-FFr9kMtpGov-6pbcfpw2G8RyrPFFEXRB-GNhPQoYST-M8Mi3jaoeMbNNRM_C79_eHwoAD4Fxbw5tzpzHMuZeXvBQ-Mv86SQknrMm_tMTeU3P4cH9WFz0WkhZxi1JIS1MXfnbskxeQtDADfKKEeg9V2HD2y6HKJ10666oL6PKUeRdiN_T3753mytJADZ49VneEhz-xrJMVsaFjA7bb6fEiD9xauZMljMKU4sivUC0XwqaYwg" />
         </div>
       </div>
@@ -61,7 +61,9 @@
             <button class="avatar__edit" id="avatar-edit-btn" type="button" aria-label="Alterar foto de avatar">
               <span class="material-symbols-outlined">photo_camera</span>
             </button>
+            <input id="avatar-file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
           </div>
+          <span class="avatar-status label-sm" id="avatar-status" role="status" aria-live="polite"></span>
 
           <h1 class="hero__name" id="hero-name">Carregando...</h1>
           <p class="hero__role">Head de Aquisição &amp; Curadoria</p>
@@ -428,6 +430,7 @@
     const inputEmail = document.getElementById('user-email');
     const heroName = document.getElementById('hero-name');
     const heroAvatar = document.getElementById('hero-avatar');
+    const topbarAvatar = document.getElementById('topbar-avatar');
     const subscriptionStatusLabel = document.getElementById('subscription-status-label');
     const subscriptionPlan = document.getElementById('subscription-plan');
     const subscriptionCycle = document.getElementById('subscription-cycle');
@@ -440,11 +443,20 @@
     const changePlanButton = document.getElementById('change-plan-btn');
     let assinaturaAtual = null;
 
+    function caminhoFotoPerfil(nomeArquivo) {
+      return '/uploads/perfil/' + encodeURIComponent(nomeArquivo);
+    }
+
     function applyProfile(user) {
       inputName.value = user.nome;
       inputEmail.value = user.email;
       heroName.textContent = user.nome;
       heroAvatar.alt = 'Avatar de ' + user.nome;
+      topbarAvatar.alt = 'Perfil de ' + user.nome;
+      if (user.fotoPerfil) {
+        heroAvatar.src = caminhoFotoPerfil(user.fotoPerfil);
+        topbarAvatar.src = caminhoFotoPerfil(user.fotoPerfil);
+      }
       setNotifUI(user.status, user.meio);
     }
 
@@ -1006,9 +1018,64 @@
     });
 
     const avatarBtn = document.getElementById('avatar-edit-btn');
+    const avatarFileInput = document.getElementById('avatar-file-input');
+    const avatarStatus = document.getElementById('avatar-status');
+
     avatarBtn.addEventListener('click', () => {
       avatarBtn.classList.add('is-rotating');
       setTimeout(() => avatarBtn.classList.remove('is-rotating'), 300);
+      avatarFileInput.click();
+    });
+    avatarFileInput.addEventListener('change', async () => {
+      const arquivo = avatarFileInput.files[0];
+      if (!arquivo) return;
+
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(arquivo.type)) {
+        avatarStatus.textContent = 'Escolha uma imagem JPG, PNG ou WEBP.';
+        avatarStatus.classList.add('is-error');
+        avatarFileInput.value = '';
+        return;
+      }
+      if (arquivo.size > 5 * 1024 * 1024) {
+        avatarStatus.textContent = 'A imagem deve ter no máximo 5 MB.';
+        avatarStatus.classList.add('is-error');
+        avatarFileInput.value = '';
+        return;
+      }
+
+      const idUsuario = sessionStorage.getItem('ID_USUARIO');
+      const fkEmpresa = sessionStorage.getItem('FK_EMPRESA');
+      if (!idUsuario || !fkEmpresa) {
+        avatarStatus.textContent = 'Usuário não identificado. Faça login novamente.';
+        avatarStatus.classList.add('is-error');
+        avatarFileInput.value = '';
+        return;
+      }
+
+      const dados = new FormData();
+      dados.append('fotoPerfil', arquivo);
+      avatarBtn.disabled = true;
+      avatarStatus.textContent = 'Enviando foto...';
+      avatarStatus.classList.remove('is-error');
+      try {
+        const resposta = await fetch(`/usuarios/${encodeURIComponent(idUsuario)}/${encodeURIComponent(fkEmpresa)}/foto-perfil`, {
+          method: 'PUT',
+          body: dados
+        });
+        const resultado = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) {
+          throw new Error(resultado.mensagem || 'Não foi possível atualizar a foto.');
+        }
+        heroAvatar.src = caminhoFotoPerfil(resultado.fotoPerfil);
+        topbarAvatar.src = caminhoFotoPerfil(resultado.fotoPerfil);
+        avatarStatus.textContent = 'Foto de perfil atualizada!';
+      } catch (erro) {
+        avatarStatus.textContent = erro.message;
+        avatarStatus.classList.add('is-error');
+      } finally {
+        avatarBtn.disabled = false;
+        avatarFileInput.value = '';
+      }
     });
 
     // Excluir conta

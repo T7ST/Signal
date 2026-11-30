@@ -413,6 +413,21 @@ img {
   transform: rotate(45deg);
 }
 
+.avatar__edit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.avatar-status {
+  min-height: 14px;
+  margin-bottom: var(--gutter-xs);
+  color: var(--primary);
+}
+
+.avatar-status.is-error {
+  color: var(--primary-container);
+}
+
 .hero__name {
   font-family: var(--font-headline);
   font-size: 22px;
