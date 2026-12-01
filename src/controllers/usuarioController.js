@@ -208,7 +208,27 @@ function ativar(req, res) {
     });
   }
 
-  function vincularCargo(req, res) {
+  usuarioModel
+    .ativar(id, fkEmpresa)
+    .then(function (resultado) {
+      if (resultado.affectedRows > 0) {
+        return res.status(200).json({
+          mensagem: "Usuário ativado com sucesso!",
+        });
+      }
+      return res.status(404).json({
+        mensagem: "Usuário não encontrado.",
+      });
+    })
+    .catch(function (erro) {
+      console.log("Erro ao ativar usuário:", erro);
+      return res.status(500).json({
+        mensagem: "Erro ao tentar ativar o usuário.",
+      });
+    });
+}
+
+function vincularCargo(req, res) {
     const id = req.params.id;
     const fkEmpresa = req.params.fkEmpresa;
     const cargoId = Number(req.body && req.body.cargoId);
@@ -247,26 +267,6 @@ function ativar(req, res) {
           mensagem: "Erro ao vincular o cargo.",
         });
       });
-  }
-
-  usuarioModel
-    .ativar(id, fkEmpresa)
-    .then(function (resultado) {
-      if (resultado.affectedRows > 0) {
-        return res.status(200).json({
-          mensagem: "Usuário ativado com sucesso!",
-        });
-      }
-      return res.status(404).json({
-        mensagem: "Usuário não encontrado.",
-      });
-    })
-    .catch(function (erro) {
-      console.log("Erro ao ativar usuário:", erro);
-      return res.status(500).json({
-        mensagem: "Erro ao tentar ativar o usuário.",
-      });
-    });
 }
 
 function atualizar(req, res) {
