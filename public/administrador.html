@@ -33,15 +33,15 @@
     <main class="conteudo">
 
         <nav class="tabs" role="tablist" aria-label="Seções administrativas">
-            <button id="tabEmpresasBtn" class="tab-btn ativo" type="button" role="tab" aria-selected="true"
+            <button id="tabUsuariosBtn" class="tab-btn ativo" type="button" role="tab" aria-selected="true"
+                aria-controls="tabUsuarios" onclick="selecionarAba('usuarios')">Usuários</button>
+            <button id="tabEmpresasBtn" class="tab-btn" type="button" role="tab" aria-selected="false"
                 aria-controls="tabEmpresas" onclick="selecionarAba('empresas')">Empresas</button>
             <button id="tabCargoBtn" class="tab-btn" type="button" role="tab" aria-selected="false"
                 aria-controls="tabCargo" onclick="selecionarAba('cargo')">Cargos</button>
-            <button id="tabUsuariosBtn" class="tab-btn" type="button" role="tab" aria-selected="false"
-                aria-controls="tabUsuarios" onclick="selecionarAba('usuarios')">Usuários</button>
         </nav>
 
-        <section id="tabEmpresas" class="tab-painel ativo" role="tabpanel" aria-labelledby="tabEmpresasBtn">
+        <section id="tabEmpresas" class="tab-painel" role="tabpanel" aria-labelledby="tabEmpresasBtn" hidden>
         <section class="resumo">
             <div>
                 <span class="resumo-rotulo">Diretório corporativo</span>
@@ -103,7 +103,7 @@
             </div>
         </section>
 
-        <section id="tabUsuarios" class="tab-painel" role="tabpanel" aria-labelledby="tabUsuariosBtn" hidden>
+        <section id="tabUsuarios" class="tab-painel ativo" role="tabpanel" aria-labelledby="tabUsuariosBtn">
             <section class="resumo">
                 <div>
                     <span class="resumo-rotulo">Diretório de usuários</span>
@@ -395,6 +395,7 @@
             if (!resp.ok) return erroEdicao.textContent = await resp.text();
             fecharModais();
             aviso("Empresa atualizada.");
+            selecionarAba("usuarios");
             carregar();
         } catch (erro) {
             console.log("#ERRO:", erro);
