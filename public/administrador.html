@@ -251,6 +251,24 @@
         </div>
     </div>
 
+    <div id="modalVincularCargo" class="modal">
+        <div class="modal-caixa">
+            <h3 class="modal-titulo">Vincular cargo</h3>
+            <p class="modal-texto"><strong id="nomeUsuarioCargo"></strong></p>
+
+            <label class="campo-rotulo" for="campoCargoUsuario">Cargo</label>
+            <select id="campoCargoUsuario" class="campo campo-select">
+                <option value="">Selecione um cargo</option>
+            </select>
+
+            <p id="erroVinculoCargo" class="erro"></p>
+            <div class="botoes">
+                <button class="btn" type="button" onclick="fecharModais()">Cancelar</button>
+                <button class="btn primario" type="button" onclick="confirmarVinculoCargo()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="toast"></div>
 
 </body>
@@ -349,6 +367,7 @@
         document.getElementById("modalExcluirCargo").classList.remove("aberto");
         document.getElementById("modalUsuario").classList.remove("aberto");
         document.getElementById("modalExcluirUsuario").classList.remove("aberto");
+        document.getElementById("modalVincularCargo").classList.remove("aberto");
     }
 
     function abrirEdicao(id) {
@@ -567,6 +586,10 @@
           </div>
         </div>
         <div class="acoes">
+          <button class="btn-icone" type="button" title="Vincular cargo"
+              onclick="abrirVinculoCargo(${u.idUsuario}, ${u.fkEmpresa})">
+            <span class="material-symbols-outlined">assignment_ind</span>
+          </button>
           <button class="btn-icone" type="button" title="Editar usuário"
               onclick="abrirEdicaoUsuario(${u.idUsuario}, ${u.fkEmpresa})">
             <span class="material-symbols-outlined">edit</span>
@@ -725,6 +748,63 @@
         }
     }
 
+    let usuarioCargoVinculo = null;
+
+    async function abrirVinculoCargo(id, fkEmpresa) {
+        const usuario = usuarios.find(u =>
+            String(u.idUsuario) === String(id) && String(u.fkEmpresa) === String(fkEmpresa)
+        );
+        if (!usuario) return;
+
+        try {
+            const resp = await fetch(CARGO_API);
+            if (!resp.ok) throw new Error(await lerMensagemResposta(resp));
+            const cargosDisponiveis = await resp.json();
+            const select = document.getElementById("campoCargoUsuario");
+            select.innerHTML = '<option value="">Selecione um cargo</option>' +
+                cargosDisponiveis.map(c =>
+                    `<option value="${c.idcargos}" ${Number(c.idcargos) === Number(usuario.fkcargo) ? "selected" : ""}>${esc(c.titulo)}</option>`
+                ).join("");
+            usuarioCargoVinculo = { id: usuario.idUsuario, fkEmpresa: usuario.fkEmpresa };
+            document.getElementById("nomeUsuarioCargo").textContent = usuario.nome;
+            document.getElementById("erroVinculoCargo").textContent = "";
+            document.getElementById("modalVincularCargo").classList.add("aberto");
+        } catch (erro) {
+            console.log("#ERRO:", erro);
+            aviso("Não foi possível carregar os cargos.");
+        }
+    }
+
+    async function confirmarVinculoCargo() {
+        const cargoId = Number(document.getElementById("campoCargoUsuario").value);
+        const erro = document.getElementById("erroVinculoCargo");
+        if (!usuarioCargoVinculo || !Number.isSafeInteger(cargoId) || cargoId <= 0) {
+            erro.textContent = "Selecione um cargo.";
+            return;
+        }
+
+        try {
+            const resp = await fetch(
+                `${USUARIOS_API}/vincular/${usuarioCargoVinculo.id}/${usuarioCargoVinculo.fkEmpresa}`,
+                {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ cargoId })
+                }
+            );
+            if (!resp.ok) {
+                erro.textContent = await lerMensagemResposta(resp);
+                return;
+            }
+            fecharModais();
+            aviso("Cargo vinculado ao usuário.");
+            await carregarUsuarios();
+        } catch (falha) {
+            console.log("#ERRO:", falha);
+            erro.textContent = "Erro ao conectar com o servidor.";
+        }
+    }
+
     let timer;
     function aviso(msg) {
         toast.textContent = msg;
@@ -740,7 +820,8 @@
         document.getElementById("modalCargo"),
         document.getElementById("modalExcluirCargo"),
         document.getElementById("modalUsuario"),
-        document.getElementById("modalExcluirUsuario")
+        document.getElementById("modalExcluirUsuario"),
+        document.getElementById("modalVincularCargo")
     ]
         .forEach(m => m.addEventListener("click", e => { if (e.target === m) fecharModais(); }));
 

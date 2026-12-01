@@ -208,6 +208,47 @@ function ativar(req, res) {
     });
   }
 
+  function vincularCargo(req, res) {
+    const id = req.params.id;
+    const fkEmpresa = req.params.fkEmpresa;
+    const cargoId = Number(req.body && req.body.cargoId);
+
+    if (!id || !/^\d+$/.test(id) || !fkEmpresa || !/^\d+$/.test(fkEmpresa)) {
+      return res.status(400).json({
+        mensagem: "ID do usuário ou da empresa inválido!",
+      });
+    }
+    if (!Number.isSafeInteger(cargoId) || cargoId <= 0) {
+      return res.status(400).json({
+        mensagem: "Selecione um cargo válido.",
+      });
+    }
+
+    usuarioModel
+      .vincularCargo(id, fkEmpresa, cargoId)
+      .then(function (resultado) {
+        if (resultado.affectedRows > 0) {
+          return res.status(200).json({
+            mensagem: "Cargo vinculado ao usuário com sucesso!",
+          });
+        }
+        return res.status(404).json({
+          mensagem: "Usuário não encontrado.",
+        });
+      })
+      .catch(function (erro) {
+        console.log("Erro ao vincular cargo:", erro);
+        if (erro.code === "ER_NO_REFERENCED_ROW_2") {
+          return res.status(409).json({
+            mensagem: "O cargo selecionado não existe.",
+          });
+        }
+        return res.status(500).json({
+          mensagem: "Erro ao vincular o cargo.",
+        });
+      });
+  }
+
   usuarioModel
     .ativar(id, fkEmpresa)
     .then(function (resultado) {
@@ -354,4 +395,5 @@ module.exports = {
   atualizarSenha,
   atualizarPreferencia,
   ativar,
+  vincularCargo,
 };

@@ -81,6 +81,10 @@ router.put("/ativar/:id/:fkEmpresa", function (req, res) {
     usuarioController.ativar(req, res);
 });
 
+router.put("/vincular/:id/:fkEmpresa", function (req, res) {
+    usuarioController.vincularCargo(req, res);
+});
+
 router.put("/:id/:fkEmpresa", function (req, res) {
     usuarioController.atualizar(req, res);
 });
