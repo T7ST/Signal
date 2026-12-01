@@ -1,5 +1,18 @@
 var database = require("../database/config");
 
+function listarTodos() {
+  var instrucaoSql = `
+    SELECT u.idUsuario, u.fkEmpresa, u.nome, u.email,
+           e.nome AS empresa, c.titulo AS cargo
+    FROM usuario u
+    JOIN empresa e ON e.idEmpresa = u.fkEmpresa
+    LEFT JOIN cargos c ON c.idcargos = u.fkcargo
+    WHERE u.ativo = 1
+    ORDER BY u.nome;
+  `;
+  return database.executar(instrucaoSql);
+}
+
 function autenticar(email, senha) {
   console.log("ACESSEI O USUARIO MODEL - function autenticar():", email);
 
@@ -114,6 +127,7 @@ function atualizarPreferencia(id, fkEmpresa, status, meio) {
 }
 
 module.exports = {
+  listarTodos,
   autenticar,
   cadastrar,
   buscarUm,

@@ -53,6 +53,10 @@ function tratarUploadFotoPerfil(req, res, next) {
 }
 
 //Recebendo os dados do html e direcionando para a função cadastrar de usuarioController.js
+router.get("/listar", function (req, res) {
+    usuarioController.listarTodos(req, res);
+});
+
 router.post("/cadastrar", function (req, res) {
     usuarioController.cadastrar(req, res);
 })

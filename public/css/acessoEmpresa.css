@@ -411,6 +411,17 @@ input { font-family: inherit; color: inherit; }
   color: #fff;
   resize: vertical;
 }
+.campo-select {
+  color: #fff;
+}
+.campo-select option {
+  color: var(--texto);
+  background: var(--superficie-alta);
+}
+.usuario-email {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
 .card-descricao {
   overflow: hidden;
   color: var(--contorno);

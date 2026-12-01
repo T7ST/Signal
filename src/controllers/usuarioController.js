@@ -4,6 +4,20 @@ var path = require("path");
 
 var diretorioFotosPerfil = path.join(__dirname, "../../public/uploads/perfil");
 
+function listarTodos(req, res) {
+  usuarioModel
+    .listarTodos()
+    .then(function (usuarios) {
+      return res.status(200).json(usuarios);
+    })
+    .catch(function (erro) {
+      console.log("Erro ao listar usuários:", erro);
+      return res.status(500).json({
+        mensagem: "Erro ao carregar os usuários.",
+      });
+    });
+}
+
 async function removerFotoPerfil(filename) {
   if (!filename || !/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(filename)) {
     return;
@@ -295,6 +309,7 @@ function atualizarPreferencia(req, res) {
   }
 
 module.exports = {
+  listarTodos,
   autenticar,
   cadastrar,
   buscar,
