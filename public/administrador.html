@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Empresas</title>
+    <title>Administração</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,7 +24,7 @@
         <div class="topo-interno">
             <div class="logo">
                 <div class="logo-icone"><span class="material-symbols-outlined">corporate_fare</span></div>
-                <span class="titulo">Empresas</span>
+                <span class="titulo">Administração</span>
             </div>
         </div>
 
@@ -32,6 +32,14 @@
 
     <main class="conteudo">
 
+        <nav class="tabs" role="tablist" aria-label="Seções administrativas">
+            <button id="tabEmpresasBtn" class="tab-btn ativo" type="button" role="tab" aria-selected="true"
+                aria-controls="tabEmpresas" onclick="selecionarAba('empresas')">Empresas</button>
+            <button id="tabCargoBtn" class="tab-btn" type="button" role="tab" aria-selected="false"
+                aria-controls="tabCargo" onclick="selecionarAba('cargo')">Cargos</button>
+        </nav>
+
+        <section id="tabEmpresas" class="tab-painel ativo" role="tabpanel" aria-labelledby="tabEmpresasBtn">
         <section class="resumo">
             <div>
                 <span class="resumo-rotulo">Diretório corporativo</span>
@@ -60,6 +68,38 @@
             <span class="material-symbols-outlined">search_off</span>
             <p>Nenhuma empresa encontrada.</p>
         </div>
+        </section>
+
+        <section id="tabCargo" class="tab-painel" role="tabpanel" aria-labelledby="tabCargoBtn" hidden>
+            <section class="resumo">
+                <div>
+                    <span class="resumo-rotulo">Diretório de cargos</span>
+                    <div class="resumo-linha">
+                        <span id="contadorCargos">0</span>
+                        <span class="resumo-texto">cargos cadastrados</span>
+                    </div>
+                </div>
+                <button class="btn-nova" type="button" onclick="abrirNovoCargo()">
+                    <span class="material-symbols-outlined">add</span>
+                    Novo Cargo
+                </button>
+            </section>
+
+            <div class="busca">
+                <span class="material-symbols-outlined">search</span>
+                <input id="buscaCargo" type="text" placeholder="Buscar por título ou descrição..."
+                    oninput="renderizarCargos()" />
+                <button type="button" title="Limpar" onclick="limparBuscaCargo()">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div id="listaCargos" class="lista"></div>
+            <div id="vazioCargos" class="vazio">
+                <span class="material-symbols-outlined">search_off</span>
+                <p>Nenhum cargo encontrado.</p>
+            </div>
+        </section>
     </main>
 
 
@@ -96,16 +136,64 @@
         </div>
     </div>
 
+    <div id="modalCargo" class="modal">
+        <div class="modal-caixa">
+            <h3 id="tituloModalCargo" class="modal-titulo">Novo cargo</h3>
+
+            <label class="campo-rotulo" for="campoTituloCargo">Título</label>
+            <input id="campoTituloCargo" class="campo" type="text" maxlength="45" placeholder="Ex: Analista" />
+
+            <label class="campo-rotulo" for="campoDescricaoCargo">Descrição</label>
+            <textarea id="campoDescricaoCargo" class="campo campo-textarea" maxlength="100"
+                placeholder="Descreva as responsabilidades do cargo (opcional)"></textarea>
+
+            <p id="erroCargo" class="erro"></p>
+            <div class="botoes">
+                <button class="btn" type="button" onclick="fecharModais()">Cancelar</button>
+                <button class="btn primario" type="button" onclick="salvarCargo()">Salvar</button>
+            </div>
+        </div>
+    </div>
+    <div id="modalExcluirCargo" class="modal">
+        <div class="modal-caixa">
+            <div class="modal-icone"><span class="material-symbols-outlined">delete</span></div>
+            <h3 class="modal-titulo" style="margin-bottom:0">Excluir cargo?</h3>
+            <p class="modal-texto">
+                <strong id="nomeExcluirCargo"></strong> será removido. Essa ação não pode ser desfeita.
+            </p>
+            <div class="botoes">
+                <button class="btn" type="button" onclick="fecharModais()">Cancelar</button>
+                <button class="btn primario" type="button" onclick="confirmarExclusaoCargo()">Excluir</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="toast"></div>
 
 </body>
 
 <script>
-     const API = "/empresaAdmin";
+    const API = "/empresaAdmin";
+    const CARGO_API = "/cargoAdmin";
     let empresas = [];
     let idEditando = null, idExcluindo = null;
+    let cargos = [];
+    let idCargoEditando = null, idCargoExcluindo = null;
 
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function selecionarAba(aba) {
+        const empresasAtiva = aba === "empresas";
+        document.getElementById("tabEmpresas").hidden = !empresasAtiva;
+        document.getElementById("tabCargo").hidden = empresasAtiva;
+        document.getElementById("tabEmpresas").classList.toggle("ativo", empresasAtiva);
+        document.getElementById("tabCargo").classList.toggle("ativo", !empresasAtiva);
+        document.getElementById("tabEmpresasBtn").classList.toggle("ativo", empresasAtiva);
+        document.getElementById("tabCargoBtn").classList.toggle("ativo", !empresasAtiva);
+        document.getElementById("tabEmpresasBtn").setAttribute("aria-selected", String(empresasAtiva));
+        document.getElementById("tabCargoBtn").setAttribute("aria-selected", String(!empresasAtiva));
+        if (!empresasAtiva && cargos.length === 0) carregarCargos();
+    }
 
     function formatarCnpj(v) {
         return String(v).replace(/\D/g, "").slice(0, 14)
@@ -165,6 +253,8 @@
     function fecharModais() {
         modalEdicao.classList.remove("aberto");
         modalExcluir.classList.remove("aberto");
+        document.getElementById("modalCargo").classList.remove("aberto");
+        document.getElementById("modalExcluirCargo").classList.remove("aberto");
     }
 
     function abrirEdicao(id) {
@@ -219,6 +309,127 @@
         }
     }
 
+    async function carregarCargos() {
+        try {
+            const resp = await fetch(CARGO_API);
+            if (!resp.ok) throw new Error(await resp.text());
+            cargos = await resp.json();
+            renderizarCargos();
+        } catch (erro) {
+            console.log("#ERRO:", erro);
+            aviso("Não foi possível carregar os cargos.");
+        }
+    }
+
+    function renderizarCargos() {
+        const busca = document.getElementById("buscaCargo");
+        const lista = document.getElementById("listaCargos");
+        const vazio = document.getElementById("vazioCargos");
+        const termo = busca.value.toLowerCase().trim();
+        const filtrados = cargos.filter(c =>
+            String(c.titulo || "").toLowerCase().includes(termo) ||
+            String(c.descricao || "").toLowerCase().includes(termo)
+        );
+        document.getElementById("contadorCargos").textContent = cargos.length;
+        vazio.classList.toggle("visivel", filtrados.length === 0);
+        lista.innerHTML = filtrados.map(c => `
+    <div class="card">
+      <div class="card-linha">
+        <div class="card-info">
+          <div class="card-icone"><span class="material-symbols-outlined">badge</span></div>
+          <div class="card-texto">
+            <h3 class="card-nome">${esc(c.titulo || "")}</h3>
+            <span class="card-descricao">${esc(c.descricao || "Sem descrição")}</span>
+          </div>
+        </div>
+        <div class="acoes">
+          <button class="btn-icone" type="button" title="Editar cargo" onclick="abrirEdicaoCargo(${c.idcargos})">
+            <span class="material-symbols-outlined">edit</span>
+          </button>
+          <button class="btn-icone perigo" type="button" title="Excluir cargo" onclick="abrirExclusaoCargo(${c.idcargos})">
+            <span class="material-symbols-outlined">delete</span>
+          </button>
+        </div>
+      </div>
+    </div>`).join("");
+    }
+
+    function limparBuscaCargo() {
+        document.getElementById("buscaCargo").value = "";
+        renderizarCargos();
+    }
+
+    function abrirNovoCargo() {
+        idCargoEditando = null;
+        document.getElementById("tituloModalCargo").textContent = "Novo cargo";
+        document.getElementById("campoTituloCargo").value = "";
+        document.getElementById("campoDescricaoCargo").value = "";
+        document.getElementById("erroCargo").textContent = "";
+        document.getElementById("modalCargo").classList.add("aberto");
+        document.getElementById("campoTituloCargo").focus();
+    }
+
+    function abrirEdicaoCargo(id) {
+        const cargo = cargos.find(c => c.idcargos === id);
+        if (!cargo) return;
+        idCargoEditando = id;
+        document.getElementById("tituloModalCargo").textContent = "Editar cargo";
+        document.getElementById("campoTituloCargo").value = cargo.titulo;
+        document.getElementById("campoDescricaoCargo").value = cargo.descricao || "";
+        document.getElementById("erroCargo").textContent = "";
+        document.getElementById("modalCargo").classList.add("aberto");
+        document.getElementById("campoTituloCargo").focus();
+    }
+
+    async function salvarCargo() {
+        const titulo = document.getElementById("campoTituloCargo").value.trim();
+        const descricao = document.getElementById("campoDescricaoCargo").value.trim();
+        const erro = document.getElementById("erroCargo");
+        if (!titulo || titulo.length > 45) return erro.textContent = "Informe um título com até 45 caracteres.";
+        if (descricao.length > 100) return erro.textContent = "A descrição pode ter no máximo 100 caracteres.";
+
+        try {
+            const resp = await fetch(idCargoEditando ? `${CARGO_API}/${idCargoEditando}` : CARGO_API, {
+                method: idCargoEditando ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ titulo, descricao })
+            });
+            if (!resp.ok) return erro.textContent = await resp.text();
+            fecharModais();
+            aviso(idCargoEditando ? "Cargo atualizado." : "Cargo cadastrado.");
+            carregarCargos();
+        } catch (falha) {
+            console.log("#ERRO:", falha);
+            erro.textContent = "Erro ao conectar com o servidor.";
+        }
+    }
+
+    function abrirExclusaoCargo(id) {
+        const cargo = cargos.find(c => c.idcargos === id);
+        if (!cargo) return;
+        idCargoExcluindo = id;
+        document.getElementById("nomeExcluirCargo").textContent = cargo.titulo;
+        document.getElementById("modalExcluirCargo").classList.add("aberto");
+    }
+
+    async function confirmarExclusaoCargo() {
+        try {
+            const resp = await fetch(`${CARGO_API}/${idCargoExcluindo}`, { method: "DELETE" });
+            if (!resp.ok) {
+                const mensagem = await resp.text();
+                fecharModais();
+                return aviso(mensagem);
+            }
+            fecharModais();
+            aviso("Cargo excluído.");
+            carregarCargos();
+        } catch (falha) {
+            console.log("#ERRO:", falha);
+            fecharModais();
+            aviso("Erro ao conectar com o servidor.");
+        }
+    }
+
     let timer;
     function aviso(msg) {
         toast.textContent = msg;
@@ -228,10 +439,10 @@
     }
 
     document.addEventListener("keydown", e => { if (e.key === "Escape") fecharModais(); });
-    [modalEdicao, modalExcluir].forEach(m => m.addEventListener("click", e => { if (e.target === m) fecharModais(); }));
+    [modalEdicao, modalExcluir, document.getElementById("modalCargo"), document.getElementById("modalExcluirCargo")]
+        .forEach(m => m.addEventListener("click", e => { if (e.target === m) fecharModais(); }));
 
     carregar();
-</script>
 </script>
 
 </html>

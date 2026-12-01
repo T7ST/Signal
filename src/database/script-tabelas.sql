@@ -19,19 +19,18 @@ create table endereco (
     constraint pkCompostaEndereco primary key (idEndereco, fkEmpresa),
     constraint fkEmpresaConstraint foreign key (fkEmpresa) references empresa(idEmpresa)
 );  
+
 create table preferencias (
 	idpreferencias int primary key auto_increment,
     meioNotificacao varchar(45),
     statuss tinyint
-    );
+);
     
 create table cargos (
 	idcargos int primary key auto_increment,
     titulo varchar(45),
     descricao varchar(100)
-    );
-    
-    
+);      
 
 CREATE TABLE usuario (
     idUsuario INT UNIQUE AUTO_INCREMENT,
@@ -58,8 +57,7 @@ create table recomendacoes (
     fkusuario int,
     
     constraint fkusuarioconst foreign key (fkusuario) references usuario(idUsuario)
-    );
-
+);
 
 create table plano (
 	idPlano int primary key auto_increment,
@@ -110,7 +108,7 @@ create table dados_tratados (
     palavraChave text,
     descricao text,
     dataRegistro datetime
-    );
+);
     
 create table historico_log (
 	idHistorico_log int primary key auto_increment,
@@ -118,12 +116,14 @@ create table historico_log (
     mensagem text,
     origem varchar(100),
     data_hora datetime
-    );
+);
     
 create table administrador (
     idAdministrador int primary key auto_increment,
     senha varchar(30)
-    );
+);
+
+-- INSERTS
 
 INSERT INTO plano (titulo, preco) VALUES 
     ('Plano Mensal', 49.90), 
@@ -131,7 +131,6 @@ INSERT INTO plano (titulo, preco) VALUES
     
 insert into administrador(senha) values
     ("senha123");    
-    
     
 INSERT INTO empresa (nome, cnpj, codigo) VALUES
     ('Empresa Teste', '12345678901234', 'teste123'),
@@ -169,6 +168,8 @@ SELECT
 FROM assinatura a
     JOIN plano p
         ON p.idPlano = a.fkPlano;
+
+-- SELECTS
 
 select usuario.*, empresa.*, endereco.*, preferencias.*
 from endereco
