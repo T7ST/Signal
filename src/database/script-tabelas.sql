@@ -14,7 +14,7 @@ create table endereco (
     numero varchar(10),
     cidade varchar(50),
     estado char(2),
-    cep char (9),
+    cep char(9),
     fkEmpresa int not null,
     constraint pkCompostaEndereco primary key (idEndereco, fkEmpresa),
     constraint fkEmpresaConstraint foreign key (fkEmpresa) references empresa(idEmpresa)
@@ -138,10 +138,10 @@ INSERT INTO empresa (nome, cnpj, codigo) VALUES
     ('Empresa Teste 2', '12345678901235', 'teste2123'),
     ('Empresa Teste 3', '12345678901236', 'teste3123');
 
-INSERT INTO endereco (logradouro, numero, cidade, estado, fkEmpresa) VALUES
-    ('Rua A', '123', 'Cidade A', 'SP', 1),
-    ('Rua B', '456', 'Cidade B', 'SP', 2),
-    ('Rua C', '789', 'Cidade C', 'SP', 3);
+INSERT INTO endereco (logradouro, numero, cidade, estado, cep, fkEmpresa) VALUES
+    ('Rua A', '123', 'Cidade A', 'SP', '01414001', 1),
+    ('Rua B', '456', 'Cidade B', 'SP', '01414002', 2),
+    ('Rua C', '789', 'Cidade C', 'SP', '01414003', 3);
     
 insert into cargos (titulo, descricao) values
 	('Usuário', 'Usuário padrão do sistema');
