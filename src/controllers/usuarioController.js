@@ -130,7 +130,9 @@ async function atualizarFotoPerfil(req, res) {
   }
 
   if (!req.file) {
-    return res.status(400).json({ mensagem: "Selecione uma imagem para o perfil." });
+    return res
+      .status(400)
+      .json({ mensagem: "Selecione uma imagem para o perfil." });
   }
 
   try {
@@ -140,7 +142,11 @@ async function atualizarFotoPerfil(req, res) {
       return res.status(404).json({ mensagem: "Usuário não encontrado." });
     }
 
-    const resultado = await usuarioModel.atualizarFotoPerfil(id, fkEmpresa, req.file.filename);
+    const resultado = await usuarioModel.atualizarFotoPerfil(
+      id,
+      fkEmpresa,
+      req.file.filename,
+    );
     if (resultado.affectedRows === 0) {
       await removerFotoPerfil(req.file.filename);
       return res.status(404).json({ mensagem: "Usuário não encontrado." });
@@ -149,12 +155,14 @@ async function atualizarFotoPerfil(req, res) {
     await removerFotoPerfil(usuarios[0].fotoPerfil);
     return res.json({
       mensagem: "Foto de perfil atualizada com sucesso.",
-      fotoPerfil: req.file.filename
+      fotoPerfil: req.file.filename,
     });
   } catch (erro) {
     await removerFotoPerfil(req.file.filename);
     console.error("Erro ao atualizar foto de perfil:", erro);
-    return res.status(500).json({ mensagem: "Erro ao atualizar a foto de perfil." });
+    return res
+      .status(500)
+      .json({ mensagem: "Erro ao atualizar a foto de perfil." });
   }
 }
 
@@ -186,6 +194,36 @@ function excluir(req, res) {
 
       return res.status(500).json({
         mensagem: "Erro ao tentar excluir o usuário.",
+      });
+    });
+}
+
+function ativar(req, res) {
+  const id = req.params.id;
+  const fkEmpresa = req.params.fkEmpresa;
+
+  if (!id || !/^\d+$/.test(id) || !fkEmpresa || !/^\d+$/.test(fkEmpresa)) {
+    return res.status(400).json({
+      mensagem: "ID do usuário ou da empresa inválido!",
+    });
+  }
+
+  usuarioModel
+    .ativar(id, fkEmpresa)
+    .then(function (resultado) {
+      if (resultado.affectedRows > 0) {
+        return res.status(200).json({
+          mensagem: "Usuário ativado com sucesso!",
+        });
+      }
+      return res.status(404).json({
+        mensagem: "Usuário não encontrado.",
+      });
+    })
+    .catch(function (erro) {
+      console.log("Erro ao ativar usuário:", erro);
+      return res.status(500).json({
+        mensagem: "Erro ao tentar ativar o usuário.",
       });
     });
 }
@@ -278,35 +316,32 @@ function atualizarSenha(req, res) {
         mensagem: "Erro ao atualizar a senha.",
       });
     });
-
 }
 function atualizarPreferencia(req, res) {
-    const { idUsuario, fkEmpresa } = req.params;
-    const { status, meio } = req.body;
+  const { idUsuario, fkEmpresa } = req.params;
+  const { status, meio } = req.body;
 
-    const meios = { email: "E-mail", sms: "SMS" };
+  const meios = { email: "E-mail", sms: "SMS" };
 
-    if (![0, 1].includes(status)) {
-      return res.status(400).json({ mensagem: "Status inválido." });
-    }
-    if (status === 1 && !meios[meio]) {
-      return res.status(400).json({ mensagem: "Escolha e-mail ou SMS." });
-    }
-
-    usuarioModel
-      .atualizarPreferencia(
-        idUsuario,
-        fkEmpresa,
-        status,
-        status === 1 ? meios[meio] : null,
-      )
-      .then(() => res.json({ ok: true }))
-      .catch((erro) =>
-        res
-          .status(500)
-          .json({ mensagem: erro.sqlMessage || "Erro ao salvar." }),
-      );
+  if (![0, 1].includes(status)) {
+    return res.status(400).json({ mensagem: "Status inválido." });
   }
+  if (status === 1 && !meios[meio]) {
+    return res.status(400).json({ mensagem: "Escolha e-mail ou SMS." });
+  }
+
+  usuarioModel
+    .atualizarPreferencia(
+      idUsuario,
+      fkEmpresa,
+      status,
+      status === 1 ? meios[meio] : null,
+    )
+    .then(() => res.json({ ok: true }))
+    .catch((erro) =>
+      res.status(500).json({ mensagem: erro.sqlMessage || "Erro ao salvar." }),
+    );
+}
 
 module.exports = {
   listarTodos,
@@ -318,4 +353,5 @@ module.exports = {
   atualizar,
   atualizarSenha,
   atualizarPreferencia,
+  ativar,
 };

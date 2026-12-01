@@ -2,12 +2,11 @@ var database = require("../database/config");
 
 function listarTodos() {
   var instrucaoSql = `
-    SELECT u.idUsuario, u.fkEmpresa, u.nome, u.email,
+    SELECT u.idUsuario, u.fkEmpresa, u.nome, u.email, u.ativo,
            e.nome AS empresa, c.titulo AS cargo
     FROM usuario u
     JOIN empresa e ON e.idEmpresa = u.fkEmpresa
     LEFT JOIN cargos c ON c.idcargos = u.fkcargo
-    WHERE u.ativo = 1
     ORDER BY u.nome;
   `;
   return database.executar(instrucaoSql);
@@ -72,6 +71,16 @@ function excluir(id, fkEmpresa) {
   return database.executar(instrucaoSql);
 }
 
+function ativar(id, fkEmpresa) {
+  var instrucaoSql = `
+    UPDATE usuario
+    SET ativo = 1
+    WHERE idUsuario = ${id}
+    AND fkEmpresa = ${fkEmpresa};
+  `;
+  return database.executar(instrucaoSql);
+}
+
 function atualizar(id, fkEmpresa, nome, email) {
   var instrucaoSql = `
     UPDATE usuario
@@ -132,6 +141,7 @@ module.exports = {
   cadastrar,
   buscarUm,
   excluir,
+  ativar,
   atualizar,
   atualizarFotoPerfil,
   atualizarSenha,

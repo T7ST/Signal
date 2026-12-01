@@ -422,6 +422,25 @@ input { font-family: inherit; color: inherit; }
   color: var(--texto-suave);
   font-size: 13px;
 }
+.filtro-usuarios {
+  width: 180px;
+  margin-left: auto;
+}
+.filtro-usuarios .campo {
+  height: 40px;
+  margin-bottom: 0;
+}
+.usuario-inativo {
+  opacity: 0.48;
+}
+.btn-icone.ativar {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+.btn-icone.ativar:hover {
+  background: #16a34a;
+  color: #fff;
+}
 .card-descricao {
   overflow: hidden;
   color: var(--contorno);

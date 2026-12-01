@@ -126,6 +126,14 @@
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
+            <div class="filtro-usuarios">
+                <label class="campo-rotulo" for="filtroUsuario">Status</label>
+                <select id="filtroUsuario" class="campo campo-select" onchange="renderizarUsuarios()">
+                    <option value="todos">Todos</option>
+                    <option value="ativos">Ativos</option>
+                    <option value="inativos">Inativos</option>
+                </select>
+            </div>
 
             <div id="listaUsuarios" class="lista"></div>
             <div id="vazioUsuarios" class="vazio">
@@ -531,17 +539,24 @@
 
     function renderizarUsuarios() {
         const termo = document.getElementById("buscaUsuario").value.toLowerCase().trim();
+        const filtro = document.getElementById("filtroUsuario").value;
         const lista = document.getElementById("listaUsuarios");
-        const filtrados = usuarios.filter(u =>
-            String(u.nome || "").toLowerCase().includes(termo) ||
-            String(u.email || "").toLowerCase().includes(termo) ||
-            String(u.empresa || "").toLowerCase().includes(termo) ||
-            String(u.cargo || "").toLowerCase().includes(termo)
-        );
-        document.getElementById("contadorUsuarios").textContent = usuarios.length;
+        const filtrados = usuarios.filter(u => {
+            const ativo = Number(u.ativo) === 1;
+            const correspondeStatus = filtro === "todos" ||
+                (filtro === "ativos" && ativo) ||
+                (filtro === "inativos" && !ativo);
+            const correspondeBusca =
+                String(u.nome || "").toLowerCase().includes(termo) ||
+                String(u.email || "").toLowerCase().includes(termo) ||
+                String(u.empresa || "").toLowerCase().includes(termo) ||
+                String(u.cargo || "").toLowerCase().includes(termo);
+            return correspondeStatus && correspondeBusca;
+        });
+        document.getElementById("contadorUsuarios").textContent = filtrados.length;
         document.getElementById("vazioUsuarios").classList.toggle("visivel", filtrados.length === 0);
         lista.innerHTML = filtrados.map(u => `
-    <div class="card">
+    <div class="card usuario-card ${Number(u.ativo) === 1 ? "" : "usuario-inativo"}">
       <div class="card-linha">
         <div class="card-info">
           <div class="card-icone"><span class="material-symbols-outlined">person</span></div>
@@ -556,9 +571,12 @@
               onclick="abrirEdicaoUsuario(${u.idUsuario}, ${u.fkEmpresa})">
             <span class="material-symbols-outlined">edit</span>
           </button>
-          <button class="btn-icone perigo" type="button" title="Desativar usuário"
-              onclick="abrirExclusaoUsuario(${u.idUsuario}, ${u.fkEmpresa})">
-            <span class="material-symbols-outlined">person_off</span>
+          <button class="btn-icone ${Number(u.ativo) === 1 ? "perigo" : "ativar"}" type="button"
+              title="${Number(u.ativo) === 1 ? "Desativar usuário" : "Ativar usuário"}"
+              onclick="${Number(u.ativo) === 1
+                  ? `abrirExclusaoUsuario(${u.idUsuario}, ${u.fkEmpresa})`
+                  : `ativarUsuario(${u.idUsuario}, ${u.fkEmpresa})`}">
+            <span class="material-symbols-outlined">${Number(u.ativo) === 1 ? "person_off" : "person_add"}</span>
           </button>
         </div>
       </div>
@@ -688,6 +706,21 @@
         } catch (falha) {
             console.log("#ERRO:", falha);
             fecharModais();
+            aviso("Erro ao conectar com o servidor.");
+        }
+    }
+
+    async function ativarUsuario(id, fkEmpresa) {
+        try {
+            const resp = await fetch(`${USUARIOS_API}/ativar/${id}/${fkEmpresa}`, { method: "PUT" });
+            if (!resp.ok) {
+                const mensagem = await lerMensagemResposta(resp);
+                return aviso(mensagem);
+            }
+            aviso("Usuário ativado.");
+            await carregarUsuarios();
+        } catch (falha) {
+            console.log("#ERRO:", falha);
             aviso("Erro ao conectar com o servidor.");
         }
     }

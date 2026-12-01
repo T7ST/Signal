@@ -77,6 +77,10 @@ router.put("/excluir/:id/:fkEmpresa", function (req, res) {
     usuarioController.excluir(req, res);
 });
 
+router.put("/ativar/:id/:fkEmpresa", function (req, res) {
+    usuarioController.ativar(req, res);
+});
+
 router.put("/:id/:fkEmpresa", function (req, res) {
     usuarioController.atualizar(req, res);
 });
