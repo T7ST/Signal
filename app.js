@@ -25,6 +25,7 @@ var assinaturaRouter = require("./src/routes/assinatura");
 var transacaoRouter = require("./src/routes/transacao");
 var administradorRouter = require("./src/routes/administrador");
 var empresaAdminRouter = require("./src/routes/empresaAdmin");
+var cargoAdminRouter = require("./src/routes/cargoAdmin");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -34,6 +35,7 @@ app.use(cors());
 
 
 app.use("/empresaAdmin", empresaAdminRouter);
+app.use("/cargoAdmin", cargoAdminRouter);
 app.use("/administrador", administradorRouter);
 app.use("/", indexRouter);
 app.use("/usuarios", usuarioRouter);
