@@ -66,11 +66,11 @@
           <span class="avatar-status label-sm" id="avatar-status" role="status" aria-live="polite"></span>
 
           <h1 class="hero__name" id="hero-name">Carregando...</h1>
-          <p class="hero__role">Head de Aquisição &amp; Curadoria</p>
+          <p class="hero__role" id="hero-role">Carregando...</p>
 
           <div class="badge label-sm">
             <span class="badge__dot"></span>
-            <span>Membro Pro / Curador</span>
+            <span>Membro Pro</span>
           </div>
 
         </div>
@@ -400,6 +400,7 @@
     const inputName = document.getElementById('user-name');
     const inputEmail = document.getElementById('user-email');
     const heroName = document.getElementById('hero-name');
+    const heroRole = document.getElementById('hero-role');
     const heroAvatar = document.getElementById('hero-avatar');
     const topbarAvatar = document.getElementById('topbar-avatar');
     const subscriptionStatusLabel = document.getElementById('subscription-status-label');
@@ -422,6 +423,9 @@
       inputName.value = user.nome;
       inputEmail.value = user.email;
       heroName.textContent = user.nome;
+      if (Object.prototype.hasOwnProperty.call(user, 'cargo')) {
+        heroRole.textContent = user.cargo || 'Cargo não definido';
+      }
       heroAvatar.alt = 'Avatar de ' + user.nome;
       topbarAvatar.alt = 'Perfil de ' + user.nome;
       if (user.fotoPerfil) {
