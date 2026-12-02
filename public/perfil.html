@@ -168,42 +168,19 @@
 
         <div class="list">
 
-          <div class="row-group">
-            <div class="row">
-              <div class="row__info">
-                <span class="material-symbols-outlined">table_chart</span>
-                <div class="row__text">
-                  <span class="row__title">Alertas de Novos XLS</span>
-                  <span class="row__desc">Notificar ao processar planilhas de bilheteria</span>
-                </div>
-              </div>
-              <label class="switch">
-                <input class="switch__input sr-only" id="toggle-xls" type="checkbox" />
-                <span class="switch__track"></span>
-              </label>
-            </div>
-
-            <div class="row-expand" id="notif-expand">
-              <div class="row-expand__inner">
-                <p class="row-expand__label label-sm">Como deseja receber?</p>
-
-                <label class="choice">
-                  <input class="sr-only" type="radio" name="meio-notificacao" value="email" />
-                  <span class="choice__box">
-                    <span class="material-symbols-outlined">mail</span>
-                    <span>Enviar por e-mail</span>
-                  </span>
-                </label>
-
-                <label class="choice">
-                  <input class="sr-only" type="radio" name="meio-notificacao" value="sms" />
-                  <span class="choice__box">
-                    <span class="material-symbols-outlined">sms</span>
-                    <span>Enviar por SMS</span>
-                  </span>
-                </label>
+          <div class="row">
+            <div class="row__info">
+              <span class="material-symbols-outlined">table_chart</span>
+              <div class="row__text">
+                <span class="row__title" id="notif-title">Alertas de atualizações de dados</span>
+                <span class="row__desc" id="notif-desc">Notificar ao possuir atualização disponível</span>
               </div>
             </div>
+            <label class="switch">
+              <input class="switch__input sr-only" id="toggle-notificacao-slack" type="checkbox"
+                aria-labelledby="notif-title" aria-describedby="notif-desc" />
+              <span class="switch__track"></span>
+            </label>
           </div>
           <span class="form__status label-sm" id="pref-status" role="status" aria-live="polite"></span>
         </div>
@@ -416,9 +393,7 @@
     }
 
     const form = document.getElementById('profile-form');
-    const toggleXls = document.getElementById('toggle-xls');
-    const notifExpand = document.getElementById('notif-expand');
-    const meioRadios = document.querySelectorAll('input[name="meio-notificacao"]');
+    const toggleNotificacaoSlack = document.getElementById('toggle-notificacao-slack');
     const saveBtn = document.getElementById('save-btn');
 
     const saveStatus = document.getElementById('save-status');
@@ -453,7 +428,7 @@
         heroAvatar.src = caminhoFotoPerfil(user.fotoPerfil);
         topbarAvatar.src = caminhoFotoPerfil(user.fotoPerfil);
       }
-      setNotifUI(user.status, user.meio);
+      setNotifUI(user.notificacaoSlack);
     }
 
     async function buscarDadosUsuario() {
@@ -1128,12 +1103,8 @@
 
 
 
-    function setNotifUI(status, meio) {
-      const ativo = Number(status) === 1;
-      const meioNormalizado = String(meio || '').toLowerCase().replace('-', '');
-      toggleXls.checked = ativo;
-      notifExpand.classList.toggle('is-open', ativo);
-      meioRadios.forEach(r => (r.checked = ativo && r.value === meioNormalizado));
+    function setNotifUI(notificacaoSlack) {
+      toggleNotificacaoSlack.checked = notificacaoSlack === true || Number(notificacaoSlack) === 1;
     }
 
     const prefStatus = document.getElementById('pref-status');
@@ -1146,7 +1117,7 @@
       showPrefStatus.timer = setTimeout(() => prefStatus.classList.remove('is-visible'), 2500);
     }
 
-    async function salvarPreferencia(status, meio) {
+    async function salvarPreferencia(notificacaoSlack) {
       const idUsuario = sessionStorage.getItem('ID_USUARIO');
       const fkEmpresa = sessionStorage.getItem('FK_EMPRESA');
       if (!idUsuario || !fkEmpresa) {
@@ -1158,7 +1129,7 @@
         const resposta = await fetch(`/usuarios/notificacao/${idUsuario}/${fkEmpresa}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status, meio })
+          body: JSON.stringify({ notificacaoSlack })
         });
         const dados = await resposta.json().catch(() => ({}));
         if (!resposta.ok) throw new Error(dados.mensagem || 'Erro ao salvar notificação.');
@@ -1170,18 +1141,12 @@
       }
     }
 
-    toggleXls.addEventListener('change', async () => {
-      if (toggleXls.checked) {
-        notifExpand.classList.add('is-open');
-      } else {
-        notifExpand.classList.remove('is-open');
-        meioRadios.forEach(r => (r.checked = false));
-        await salvarPreferencia(0, null);
-      }
-    });
-
-    meioRadios.forEach(radio => {
-      radio.addEventListener('change', () => salvarPreferencia(1, radio.value));
+    toggleNotificacaoSlack.addEventListener('change', async () => {
+      const valorAnterior = !toggleNotificacaoSlack.checked;
+      toggleNotificacaoSlack.disabled = true;
+      const salvou = await salvarPreferencia(toggleNotificacaoSlack.checked);
+      if (!salvou) toggleNotificacaoSlack.checked = valorAnterior;
+      toggleNotificacaoSlack.disabled = false;
     });
   </script>
 </body>

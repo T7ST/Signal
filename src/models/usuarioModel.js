@@ -28,7 +28,7 @@ async function cadastrar(nome, email, senha, fkEmpresa) {
   console.log("ACESSEI O USUARIO MODEL - function cadastrar():", nome, email, fkEmpresa);
 
   var resPref = await database.executar(
-    `INSERT INTO preferencias (meioNotificacao, statuss) VALUES (NULL, 0);`
+    `INSERT INTO preferencias (notificacaoSlack) VALUES (FALSE);`
   );
   var idPref = resPref.insertId;
 
@@ -45,8 +45,7 @@ function buscarUm(id, fkEmpresa) {
 
   var instrucaoSql = `
     SELECT u.idUsuario, u.nome, u.email, u.fkEmpresa, u.fotoPerfil,
-           p.statuss AS status,
-           p.meioNotificacao AS meio
+           p.notificacaoSlack
     FROM usuario u
     LEFT JOIN preferencias p ON p.idpreferencias = u.fkpreferencias
     WHERE u.idUsuario = ${id}
@@ -129,14 +128,11 @@ function atualizarSenha(id, fkEmpresa, senhaAtual, novaSenha) {
   return database.executar(instrucaoSql);
 }
 
-function atualizarPreferencia(id, fkEmpresa, status, meio) {
-  var valorMeio = meio ? `'${meio}'` : "NULL";
-
+function atualizarPreferencia(id, fkEmpresa, notificacaoSlack) {
   var instrucaoSql = `
     UPDATE preferencias p
     JOIN usuario u ON u.fkpreferencias = p.idpreferencias
-    SET p.statuss = ${status},
-        p.meioNotificacao = ${valorMeio}
+    SET p.notificacaoSlack = ${notificacaoSlack ? 1 : 0}
     WHERE u.idUsuario = ${id}
     AND u.fkEmpresa = ${fkEmpresa}
     AND u.ativo = 1;
