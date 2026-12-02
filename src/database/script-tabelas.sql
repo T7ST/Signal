@@ -14,24 +14,23 @@ create table endereco (
     numero varchar(10),
     cidade varchar(50),
     estado char(2),
-    cep char (9),
+    cep char(9),
     fkEmpresa int not null,
     constraint pkCompostaEndereco primary key (idEndereco, fkEmpresa),
     constraint fkEmpresaConstraint foreign key (fkEmpresa) references empresa(idEmpresa)
 );  
+
 create table preferencias (
 	idpreferencias int primary key auto_increment,
     meioNotificacao varchar(45),
     statuss tinyint
-    );
+);
     
 create table cargos (
 	idcargos int primary key auto_increment,
     titulo varchar(45),
     descricao varchar(100)
-    );
-    
-    
+);      
 
 CREATE TABLE usuario (
     idUsuario INT UNIQUE AUTO_INCREMENT,
@@ -58,8 +57,7 @@ create table recomendacoes (
     fkusuario int,
     
     constraint fkusuarioconst foreign key (fkusuario) references usuario(idUsuario)
-    );
-
+);
 
 create table plano (
 	idPlano int primary key auto_increment,
@@ -110,7 +108,7 @@ create table dados_tratados (
     palavraChave text,
     descricao text,
     dataRegistro datetime
-    );
+);
     
 create table historico_log (
 	idHistorico_log int primary key auto_increment,
@@ -118,12 +116,14 @@ create table historico_log (
     mensagem text,
     origem varchar(100),
     data_hora datetime
-    );
+);
     
 create table administrador (
     idAdministrador int primary key auto_increment,
     senha varchar(30)
-    );
+);
+
+-- INSERTS
 
 INSERT INTO plano (titulo, preco) VALUES 
     ('Plano Mensal', 49.90), 
@@ -132,16 +132,15 @@ INSERT INTO plano (titulo, preco) VALUES
 insert into administrador(senha) values
     ("senha123");    
     
-    
 INSERT INTO empresa (nome, cnpj, codigo) VALUES
     ('Empresa Teste', '12345678901234', 'teste123'),
     ('Empresa Teste 2', '12345678901235', 'teste2123'),
     ('Empresa Teste 3', '12345678901236', 'teste3123');
 
-INSERT INTO endereco (logradouro, numero, cidade, estado, fkEmpresa) VALUES
-    ('Rua A', '123', 'Cidade A', 'SP', 1),
-    ('Rua B', '456', 'Cidade B', 'SP', 2),
-    ('Rua C', '789', 'Cidade C', 'SP', 3);
+INSERT INTO endereco (logradouro, numero, cidade, estado, cep, fkEmpresa) VALUES
+    ('Rua A', '123', 'Cidade A', 'SP', '01414001', 1),
+    ('Rua B', '456', 'Cidade B', 'SP', '01414002', 2),
+    ('Rua C', '789', 'Cidade C', 'SP', '01414003', 3);
     
 insert into cargos (titulo, descricao) values
 	('Usuário', 'Usuário padrão do sistema');
@@ -169,6 +168,8 @@ SELECT
 FROM assinatura a
     JOIN plano p
         ON p.idPlano = a.fkPlano;
+
+-- SELECTS
 
 select usuario.*, empresa.*, endereco.*, preferencias.*
 from endereco

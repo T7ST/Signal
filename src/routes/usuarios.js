@@ -53,6 +53,10 @@ function tratarUploadFotoPerfil(req, res, next) {
 }
 
 //Recebendo os dados do html e direcionando para a função cadastrar de usuarioController.js
+router.get("/listar", function (req, res) {
+    usuarioController.listarTodos(req, res);
+});
+
 router.post("/cadastrar", function (req, res) {
     usuarioController.cadastrar(req, res);
 })
@@ -71,6 +75,14 @@ router.put("/:id/:fkEmpresa/foto-perfil", tratarUploadFotoPerfil, function (req,
 
 router.put("/excluir/:id/:fkEmpresa", function (req, res) {
     usuarioController.excluir(req, res);
+});
+
+router.put("/ativar/:id/:fkEmpresa", function (req, res) {
+    usuarioController.ativar(req, res);
+});
+
+router.put("/vincular/:id/:fkEmpresa", function (req, res) {
+    usuarioController.vincularCargo(req, res);
 });
 
 router.put("/:id/:fkEmpresa", function (req, res) {

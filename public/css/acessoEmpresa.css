@@ -130,7 +130,7 @@ input { font-family: inherit; color: inherit; }
   color: var(--rosa);
 }
 .resumo-linha { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
-#contador {
+.resumo-contador {
   font-family: "Plus Jakarta Sans", sans-serif;
   font-weight: 700;
   font-size: 30px;
@@ -380,4 +380,70 @@ input { font-family: inherit; color: inherit; }
 
 @media (min-width: 640px) {
   .modal { align-items: center; }
+}
+
+.conteudo > .tabs {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  background: var(--superficie);
+  border-radius: 10px;
+}
+.tab-btn {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 7px;
+  color: var(--texto-suave);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tab-btn:hover { background: var(--superficie-alta); color: var(--texto); }
+.tab-btn.ativo { background: var(--vermelho); color: var(--branco-rosado); }
+.tab-painel {
+  flex-direction: column;
+  gap: 16px;
+}
+.tab-painel.ativo { display: flex; }
+.tab-painel[hidden] { display: none; }
+.campo-textarea {
+  height: 96px;
+  padding: 12px;
+  color: #fff;
+  resize: vertical;
+}
+.campo-select {
+  color: #fff;
+}
+.campo-select option {
+  color: var(--texto);
+  background: var(--superficie-alta);
+}
+.usuario-email {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+.filtro-usuarios {
+  width: 180px;
+  margin-left: auto;
+}
+.filtro-usuarios .campo {
+  height: 40px;
+  margin-bottom: 0;
+}
+.usuario-inativo {
+  opacity: 0.48;
+}
+.btn-icone.ativar {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+.btn-icone.ativar:hover {
+  background: #16a34a;
+  color: #fff;
+}
+.card-descricao {
+  overflow: hidden;
+  color: var(--contorno);
+  font-size: 13px;
+  text-overflow: ellipsis;
 }

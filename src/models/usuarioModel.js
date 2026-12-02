@@ -1,5 +1,17 @@
 var database = require("../database/config");
 
+function listarTodos() {
+  var instrucaoSql = `
+    SELECT u.idUsuario, u.fkEmpresa, u.fkcargo, u.nome, u.email, u.ativo,
+           e.nome AS empresa, c.titulo AS cargo
+    FROM usuario u
+    JOIN empresa e ON e.idEmpresa = u.fkEmpresa
+    LEFT JOIN cargos c ON c.idcargos = u.fkcargo
+    ORDER BY u.nome;
+  `;
+  return database.executar(instrucaoSql);
+}
+
 function autenticar(email, senha) {
   console.log("ACESSEI O USUARIO MODEL - function autenticar():", email);
 
@@ -59,6 +71,26 @@ function excluir(id, fkEmpresa) {
   return database.executar(instrucaoSql);
 }
 
+function ativar(id, fkEmpresa) {
+  var instrucaoSql = `
+    UPDATE usuario
+    SET ativo = 1
+    WHERE idUsuario = ${id}
+    AND fkEmpresa = ${fkEmpresa};
+  `;
+  return database.executar(instrucaoSql);
+}
+
+function vincularCargo(id, fkEmpresa, cargoId) {
+  var instrucaoSql = `
+    UPDATE usuario
+    SET fkcargo = ${cargoId}
+    WHERE idUsuario = ${id}
+    AND fkEmpresa = ${fkEmpresa};
+  `;
+  return database.executar(instrucaoSql);
+}
+
 function atualizar(id, fkEmpresa, nome, email) {
   var instrucaoSql = `
     UPDATE usuario
@@ -114,10 +146,13 @@ function atualizarPreferencia(id, fkEmpresa, status, meio) {
 }
 
 module.exports = {
+  listarTodos,
   autenticar,
   cadastrar,
   buscarUm,
   excluir,
+  ativar,
+  vincularCargo,
   atualizar,
   atualizarFotoPerfil,
   atualizarSenha,
