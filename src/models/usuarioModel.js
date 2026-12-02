@@ -45,9 +45,10 @@ function buscarUm(id, fkEmpresa) {
 
   var instrucaoSql = `
     SELECT u.idUsuario, u.nome, u.email, u.fkEmpresa, u.fotoPerfil,
-           p.notificacaoSlack
+           p.notificacaoSlack, c.titulo AS cargo
     FROM usuario u
     LEFT JOIN preferencias p ON p.idpreferencias = u.fkpreferencias
+    LEFT JOIN cargos c ON c.idcargos = u.fkcargo
     WHERE u.idUsuario = ${id}
     AND u.fkEmpresa = ${fkEmpresa}
     AND u.ativo = 1;
