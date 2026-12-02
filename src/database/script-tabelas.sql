@@ -22,8 +22,9 @@ create table endereco (
 
 create table preferencias (
 	idpreferencias int primary key auto_increment,
-    meioNotificacao varchar(45),
-    statuss tinyint
+    notificacaoSlack boolean not null default false,
+    dataRegistro datetime not null default CURRENT_TIMESTAMP,
+    dataAtualizacao datetime not null default CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP
 );
     
 create table cargos (
@@ -41,7 +42,7 @@ CREATE TABLE usuario (
     fotoPerfil varchar(45),
     ativo tinyint,
     fkEmpresa Int not null,
-    fkpreferencias int not null,
+    fkpreferencias int not null UNIQUE,
     fkcargo int not null,
     constraint pkCompostaUsuario primary key (idUsuario, fkEmpresa),
     constraint usuarioEmpresaConstraint foreign key (fkEmpresa) references empresa (idEmpresa),
@@ -145,8 +146,8 @@ INSERT INTO endereco (logradouro, numero, cidade, estado, cep, fkEmpresa) VALUES
 insert into cargos (titulo, descricao) values
 	('Usuário', 'Usuário padrão do sistema');
     
-insert into preferencias (meioNotificacao, statuss) values 
-	('E-mail', 1);
+insert into preferencias (notificacaoSlack) values
+	(false);
         
 INSERT INTO usuario (nome, email, senha, fkEmpresa, fkpreferencias, fkcargo) VALUES
     ('Importador de Planilhas', 'importador@signal.local', 'SEM_LOGIN', 1, 1, 1);

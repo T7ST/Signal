@@ -360,23 +360,17 @@ function atualizarSenha(req, res) {
 }
 function atualizarPreferencia(req, res) {
   const { idUsuario, fkEmpresa } = req.params;
-  const { status, meio } = req.body;
+  const { notificacaoSlack } = req.body || {};
 
-  const meios = { email: "E-mail", sms: "SMS" };
-
-  if (![0, 1].includes(status)) {
-    return res.status(400).json({ mensagem: "Status inválido." });
-  }
-  if (status === 1 && !meios[meio]) {
-    return res.status(400).json({ mensagem: "Escolha e-mail ou SMS." });
+  if (typeof notificacaoSlack !== "boolean") {
+    return res.status(400).json({ mensagem: "Preferência de notificação inválida." });
   }
 
   usuarioModel
     .atualizarPreferencia(
       idUsuario,
       fkEmpresa,
-      status,
-      status === 1 ? meios[meio] : null,
+      notificacaoSlack,
     )
     .then(() => res.json({ ok: true }))
     .catch((erro) =>
